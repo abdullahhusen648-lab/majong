@@ -1,4 +1,4 @@
-<!doctype html>
+[12/22/26 5:13 PM] Abdulla Hussen: <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
@@ -269,67 +269,81 @@
   </head>
   <body>
     <img class="float ghost" data-hero alt="" />
-
+    [12/22/26 5:13 PM] Abdulla Hussen:
     <section id="menu" class="screen show">
-      <h1>ماجونغ</h1>
-      <img class="float" data-hero alt="صورة اللعبة" />
+      <h1 data-i18n="title">ماجونغ</h1>
+      <img class="float" data-hero alt="Mahjong" />
       <div class="menu-list">
         <div class="levels">
-          <button data-level="0" class="sel">سهل</button>
-          <button data-level="1">متوسط</button>
-          <button data-level="2">صعب</button>
+          <button data-level="0" class="sel" data-i18n="easy">سهل</button>
+          <button data-level="1" data-i18n="medium">متوسط</button>
+          <button data-level="2" data-i18n="hard">صعب</button>
         </div>
         <div class="levels">
-          <button data-skin="0" class="sel">قطع كلاسيكية</button>
-          <button data-skin="1">قطع جديدة</button>
+          <button data-skin="0" class="sel" data-i18n="classic">
+            قطع كلاسيكية
+          </button>
+          <button data-skin="1" data-i18n="newSkin">قطع جديدة</button>
         </div>
-        <button class="main" id="play">ابدأ اللعب</button>
-        <button id="online">لعب جماعي</button>
-        <button id="showTiles">القطع</button>
-        <button id="help">طريقة اللعب</button>
+        <button class="main" id="play" data-i18n="play">ابدأ اللعب</button>
+        <button id="online" data-i18n="multi">لعب جماعي</button>
+        <button id="showTiles" data-i18n="tiles">القطع</button>
+        <button id="help" data-i18n="help">طريقة اللعب</button>
+        <button id="lang">English</button>
       </div>
     </section>
 
     <section id="game" class="screen">
       <div class="bar">
-        <button data-home>القائمة</button>
-        <button id="new">جديدة</button>
-        <button id="hint">تلميح</button>
-        <button id="undo">تراجع</button>
-        <button id="mix">خلط</button>
+        <button data-home data-i18n="menu">القائمة</button>
+        <button id="new" data-i18n="new">جديدة</button>
+        <button id="hint" data-i18n="hint">تلميح</button>
+        <button id="undo" data-i18n="undo">تراجع</button>
+        <button id="mix" data-i18n="mix">خلط</button>
       </div>
       <p id="info"></p>
       <div id="board"></div>
     </section>
 
     <section id="lobby" class="screen">
-      <h1>لعب جماعي</h1>
+      <h1 data-i18n="multi">لعب جماعي</h1>
       <div id="enter" class="menu-list">
-        <input class="field" id="name" maxlength="12" placeholder="اسمك" />
-        <button class="main" id="createRoom">إنشاء غرفة</button>
-        <p>الغرف المتاحة الآن</p>
+        <input
+          class="field"
+          id="name"
+          maxlength="12"
+          placeholder="اسمك"
+          data-ph="name"
+        />
+        <button class="main" id="createRoom" data-i18n="create">
+          إنشاء غرفة
+        </button>
+        <p data-i18n="available">الغرف المتاحة الآن</p>
         <div id="rooms" class="menu-list"></div>
         <input
           class="field"
           id="code"
           maxlength="4"
           placeholder="رمز الغرفة"
+          data-ph="roomCode"
           dir="ltr"
         />
-        <button id="joinRoom">دخول</button>
+        <button id="joinRoom" data-i18n="join">دخول</button>
       </div>
       <div id="room" class="menu-list" hidden>
-        <p>رمز الغرفة</p>
+        <p data-i18n="roomCode">رمز الغرفة</p>
         <b id="roomCode"></b>
         <p id="plist"></p>
-        <button class="main" id="startRoom">ابدأ للجميع</button>
-        <p id="wait">بانتظار صاحب الغرفة…</p>
+        <button class="main" id="startRoom" data-i18n="startAll">
+          ابدأ للجميع
+        </button>
+        <p id="wait" data-i18n="waiting">بانتظار صاحب الغرفة…</p>
       </div>
-      <button data-home>القائمة</button>
+      <button data-home data-i18n="menu">القائمة</button>
     </section>
 
     <section id="tiles" class="screen">
-      <button data-home>القائمة</button>
+      <button data-home data-i18n="menu">القائمة</button>
       <div id="gallery"></div>
     </section>
 
@@ -337,7 +351,7 @@
     <div class="modal" id="modal">
       <div class="box">
         <p id="text"></p>
-        <button class="main" id="ok">حسنا</button>
+        <button class="main" id="ok" data-i18n="ok">حسنا</button>
       </div>
     </div>
 
@@ -357,23 +371,9 @@
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-      import {
-        getDatabase,
-        ref,
-        set,
-        get,
-        update,
-        onValue,
-        runTransaction,
-        onDisconnect,
-        remove,
-      } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+      import { getDatabase, ref, set, get, update, onValue, runTransaction, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
-      let db,
-        uid,
-        offs = [],
-        cur = null,
-        roomsOff = null;
+      let db, uid, offs = [], cur = null, roomsOff = null;
       const R = (code, path) => ref(db, `rooms/${code}/${path}`);
 
       window.Net = {
@@ -381,202 +381,183 @@
           if (db) return true;
           if (!window.FIREBASE_CONFIG) return false;
           db = getDatabase(initializeApp(window.FIREBASE_CONFIG));
-          uid = "p" + Math.random().toString(36).slice(2, 10); // معرّف عشوائي بدون مصادقة
+          uid = "p" + Math.random().toString(36).slice(2, 10);   // معرّف عشوائي بدون مصادقة
           return true;
         },
-        get uid() {
-          return uid;
-        },
+        get uid() { return uid; },
 
         async create(level, name) {
           const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
           for (let i = 0; i < 8; i++) {
-            const code = Array.from(
-              { length: 4 },
-              () => chars[Math.floor(Math.random() * chars.length)],
-            ).join("");
+      [12/22/26 5:13 PM] Abdulla Hussen: const code = Array.from({length: 4}, () => chars[Math.floor(Math.random() * chars.length)]).join("");
             if ((await get(R(code, "meta"))).exists()) continue;
             const seed = 1 + Math.floor(Math.random() * 2e9);
             await set(ref(db, "rooms/" + code), {
-              meta: { seed, level, state: "lobby", host: uid },
-              players: { [uid]: { name } },
+              meta: {seed, level, state: "lobby", host: uid},
+              players: {[uid]: {name}}
             });
             // سجل الغرف المتاحة: يختفي تلقائيا إذا أغلق صاحب الغرفة الصفحة
             const lr = ref(db, "lobby/" + code);
-            await set(lr, {
-              host: uid,
-              name,
-              level,
-              ts: Date.now(),
-              p: { [uid]: true },
-            });
+            await set(lr, {host: uid, name, level, ts: Date.now(), p: {[uid]: true}});
             onDisconnect(lr).remove();
-            cur = { code, host: true };
+            cur = {code, host: true};
             return code;
           }
-          throw new Error("تعذر إنشاء الغرفة، حاول مرة أخرى");
+          throw new Error("createFail");
         },
+
         async join(code, name) {
           const m = (await get(R(code, "meta"))).val();
-          if (!m) throw new Error("الغرفة غير موجودة");
-          if (m.state !== "lobby") throw new Error("اللعبة في هذه الغرفة بدأت");
+          if (!m) throw new Error("noRoom");
+          if (m.state !== "lobby") throw new Error("started");
           const players = (await get(R(code, "players"))).val() || {};
-          if (!players[uid] && Object.keys(players).length >= 4)
-            throw new Error("الغرفة ممتلئة (4 لاعبين)");
-          if (!(await get(ref(db, "lobby/" + code))).exists())
-            throw new Error("هذه الغرفة مغلقة");
-          await set(R(code, "players/" + uid), { name });
+          if (!players[uid] && Object.keys(players).length >= 4) throw new Error("full");
+          if (!(await get(ref(db, "lobby/" + code))).exists()) throw new Error("closed");
+          await set(R(code, "players/" + uid), {name});
           const pr = ref(db, `lobby/${code}/p/${uid}`);
           await set(pr, true);
           onDisconnect(pr).remove();
-          cur = { code, host: false };
+          cur = {code, host: false};
           return code;
         },
 
         listen(code, onMeta, onPlayers) {
-          offs.push(onValue(R(code, "meta"), (s) => onMeta(s.val())));
-          offs.push(onValue(R(code, "players"), (s) => onPlayers(s.val())));
+          offs.push(onValue(R(code, "meta"), s => onMeta(s.val())));
+          offs.push(onValue(R(code, "players"), s => onPlayers(s.val())));
         },
-        listenGame(code, cb) {
-          offs.push(onValue(R(code, "game"), (s) => cb(s.val())));
-        },
+        listenGame(code, cb) { offs.push(onValue(R(code, "game"), s => cb(s.val()))); },
         async start(code) {
-          await update(R(code, "meta"), { state: "play" });
-          await remove(ref(db, "lobby/" + code)); // تختفي من القائمة بعد البدء
+          await update(R(code, "meta"), {state: "play"});
+          await remove(ref(db, "lobby/" + code));          // تختفي من القائمة بعد البدء
         },
-        watchRooms(cb, err) {
-          this.stopRooms();
-          roomsOff = onValue(ref(db, "lobby"), (s) => cb(s.val() || {}), err);
-        },
-        stopRooms() {
-          if (roomsOff) {
-            roomsOff();
-            roomsOff = null;
-          }
-        },
-        watchLobby(code, cb) {
-          offs.push(onValue(ref(db, "lobby/" + code), (s) => cb(s.exists())));
-        },
+        watchRooms(cb, err) { this.stopRooms(); roomsOff = onValue(ref(db, "lobby"), s => cb(s.val() || {}), err); },
+        stopRooms() { if (roomsOff) { roomsOff(); roomsOff = null; } },
+        watchLobby(code, cb) { offs.push(onValue(ref(db, "lobby/" + code), s => cb(s.exists()))); },
 
         // السيرفر يقرر: أول من يسجل القطعتين يأخذ النقطة، والتالي يفشل
         async claim(code, a, b) {
           try {
-            const r = await runTransaction(R(code, "game"), (g) => {
+            const r = await runTransaction(R(code, "game"), g => {
               g = g || {};
-              const taken = g.taken || {},
-                scores = g.scores || {};
-              if (taken["t" + a] !== undefined || taken["t" + b] !== undefined)
-                return; // إلغاء: سبقك أحد
-              taken["t" + a] = uid;
-              taken["t" + b] = uid;
+              const taken = g.taken || {}, scores = g.scores || {};
+              if (taken["t" + a] !== undefined || taken["t" + b] !== undefined) return;   // إلغاء: سبقك أحد
+              taken["t" + a] = uid; taken["t" + b] = uid;
               scores[uid] = (scores[uid] || 0) + 1;
-              return { taken, scores };
+              return {taken, scores};
             });
             return r.committed;
-          } catch (e) {
-            return false;
-          }
+          } catch (e) { return false; }
         },
         leave() {
-          offs.forEach((f) => f());
-          offs = [];
+          offs.forEach(f => f()); offs = [];
           if (cur && db) {
-            const c = cur;
-            cur = null;
-            remove(
-              ref(db, c.host ? "lobby/" + c.code : `lobby/${c.code}/p/${uid}`),
-            ).catch(() => {});
+            const c = cur; cur = null;
+            remove(ref(db, c.host ? "lobby/" + c.code : `lobby/${c.code}/p/${uid}`)).catch(() => {});
           }
-        },
+        }
       };
     </script>
 
     <script>
-      const SHEET =
-        "https://i.etsystatic.com/57387820/r/il/662d82/7293488875/il_570xN.7293488875_meqb.jpg";
+      const SHEET = "https://i.etsystatic.com/57387820/r/il/662d82/7293488875/il_570xN.7293488875_meqb.jpg";
       // صورة القطع الجديدة (رابط مباشر)
-      const NEW_SHEET =
-        "https://i.ibb.co/bg3p7JXD/file-00000000a0dc821080a948bd57044ab8.png";
-      const HERO =
-        "https://i.ibb.co/GfGcQRdx/file-00000000b8fc8210985ca4dcbec70392.png";
+      const NEW_SHEET = "https://i.ibb.co/bg3p7JXD/file-00000000a0dc821080a948bd57044ab8.png";
+      const HERO = "https://i.ibb.co/GfGcQRdx/file-00000000b8fc8210985ca4dcbec70392.png";
+
+      // ===== اللغات / Languages =====
+      const TEXT = {
+        ar: {
+          title: "ماجونغ", easy: "سهل", medium: "متوسط", hard: "صعب", classic: "قطع كلاسيكية", newSkin: "قطع جديدة",
+          play: "ابدأ اللعب", multi: "لعب جماعي", tiles: "القطع", help: "طريقة اللعب", menu: "القائمة", new: "جديدة",
+          hint: "تلميح", undo: "تراجع", mix: "خلط", create: "إنشاء غرفة", available: "الغرف المتاحة الآن", join: "دخول",
+          roomCode: "رمز الغرفة", startAll: "ابدأ للجميع", waiting: "بانتظار صاحب الغرفة…", ok: "حسنا", name: "اسمك",
+          imgFail: "لم تتحمل صورة القطع، تأكد من الإنترنت", left: "المتبقي", time: "الوقت", won: "🎉 مبروك، فزت!",
+          noPairs: "لا توجد أزواج متاحة. استخدم «خلط» أو «تراجع».",
+          rules: "اضغط على قطعتين متطابقتين لإزالتهما. القطعة المتاحة ليس فوقها شيء، وأحد جانبيها فارغ. أزل كل القطع لتفوز.",
+      [12/22/26 5:13 PM] Abdulla Hussen: noMix: "لا يمكن حل هذا الشكل بالخلط. اضغط «تراجع» ثم جرب.", you: "أنت", taken: "سبقك أحد لهذه القطع",
+          youWin: "🏆 فزت!", over: "انتهت اللعبة", noRooms: "لا توجد غرف الآن، أنشئ غرفتك", loading: "جاري التحميل…",
+          setFirebase: "ضع إعدادات Firebase أولا", roomsFail: "تعذر تحميل الغرف (تأكد من القواعد)", noServer: "تعذر الاتصال بالسيرفر",
+          hostLeft: "خرج صاحب الغرفة فأُغلقت.", player: "لاعب", comma: "، ",
+          createFail: "تعذر إنشاء الغرفة، حاول مرة أخرى", noRoom: "الغرفة غير موجودة", started: "اللعبة في هذه الغرفة بدأت",
+          full: "الغرفة ممتلئة (4 لاعبين)", closed: "هذه الغرفة مغلقة"
+        },
+        en: {
+          title: "Mahjong", easy: "Easy", medium: "Medium", hard: "Hard", classic: "Classic tiles", newSkin: "New tiles",
+          play: "Play", multi: "Multiplayer", tiles: "Tiles", help: "How to play", menu: "Menu", new: "New",
+          hint: "Hint", undo: "Undo", mix: "Shuffle", create: "Create room", available: "Open rooms", join: "Join",
+          roomCode: "Room code", startAll: "Start for everyone", waiting: "Waiting for the host…", ok: "OK", name: "Your name",
+          imgFail: "Tile image failed to load, check your internet", left: "Left", time: "Time", won: "🎉 Congratulations, you won!",
+          noPairs: "No pairs available. Use Shuffle or Undo.",
+          rules: "Tap two matching tiles to remove them. A tile is free when nothing is on top of it and its left or right side is open. Clear all tiles to win.",
+          noMix: "Shuffling can't solve this layout. Press Undo and try again.", you: "You", taken: "Someone took those tiles first",
+          youWin: "🏆 You won!", over: "Game over", noRooms: "No rooms right now, create yours", loading: "Loading…",
+          setFirebase: "Add your Firebase settings first", roomsFail: "Couldn't load rooms (check the database rules)", noServer: "Couldn't connect to the server",
+          hostLeft: "The host left, so the room was closed.", player: "Player", comma: ", ",
+          createFail: "Couldn't create a room, try again", noRoom: "Room not found", started: "The game in this room has started",
+          full: "The room is full (4 players)", closed: "This room is closed"
+        }
+      };
+      let lang = "ar";
+      try { if (localStorage.getItem("lang") === "en") lang = "en"; } catch (e) {}
+      const tr = key => TEXT[lang][key] || key;
+
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = tr("title");
+        document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = tr(e.dataset.i18n));
+        document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = tr(e.dataset.ph));
+        document.getElementById("lang").textContent = lang === "ar" ? "English" : "العربية";
+      }
+      applyLang();
+      document.getElementById("lang").onclick = () => {
+        lang = lang === "ar" ? "en" : "ar";
+        try { localStorage.setItem("lang", lang); } catch (e) {}
+        applyLang();
+      };
 
       // الطبقات: [الطبقة, بداية x, بداية y, أعمدة, صفوف]
       const LEVELS = [
-        [
-          [0, 0, 0, 6, 5],
-          [1, 1, 1, 4, 3],
-        ],
-        [
-          [0, 0, 0, 7, 7],
-          [1, 1, 1, 5, 5],
-          [2, 2, 2, 3, 2],
-        ],
-        [
-          [0, 0, 0, 8, 8],
-          [1, 1, 1, 6, 6],
-          [2, 2, 2, 4, 4],
-          [3, 3, 3, 2, 2],
-        ],
+        [[0,0,0,6,5],[1,1,1,4,3]],
+        [[0,0,0,7,7],[1,1,1,5,5],[2,2,2,3,2]],
+        [[0,0,0,8,8],[1,1,1,6,6],[2,2,2,4,4],[3,3,3,2,2]]
       ];
 
-      const $ = (id) => document.getElementById(id);
-      document.querySelectorAll("[data-hero]").forEach((i) => (i.src = HERO));
+      const $ = id => document.getElementById(id);
+      document.querySelectorAll("[data-hero]").forEach(i => i.src = HERO);
 
-      let level = 0,
-        tiles = [],
-        history = [],
-        selected = null,
-        start = 0,
-        done = true,
-        afterOk = null;
+      let level = 0, tiles = [], history = [], selected = null, start = 0, done = true, afterOk = null;
 
       // شكلين للقطع: كل واحد له صورته وإحداثياته [العرض, بدايات x, بدايات y, الارتفاعات]
       const SKINS = [
-        {
-          src: SHEET,
-          sheet: 570,
-          w: 66,
-          x: [3, 74, 145, 216, 287, 359, 430, 501],
-          y: [9, 109, 209, 309, 406],
-          h: [92, 92, 92, 92, 91],
-        },
-        {
-          src: NEW_SHEET,
-          sheet: 1536,
-          w: 155,
-          x: [71, 254, 436, 618, 794, 972, 1155, 1334],
-          y: [17, 222, 421, 621, 815],
-          h: [175, 175, 175, 171, 172],
-        },
+        {src: SHEET, sheet: 570, w: 66,
+         x: [3,74,145,216,287,359,430,501], y: [9,109,209,309,406], h: [92,92,92,92,91]},
+        {src: NEW_SHEET, sheet: 1536, w: 155,
+         x: [71,254,436,618,794,972,1155,1334], y: [17,222,421,621,815], h: [175,175,175,171,172]}
       ];
       let skin = 0;
-      const ratio = () => (skin ? 175 / 155 : 92 / 66); // الارتفاع ÷ العرض
+      const ratio = () => skin ? 175 / 155 : 92 / 66;   // الارتفاع ÷ العرض
 
       // قص قطعة رقم n من الصورة الكبيرة (overflow hidden)
       function crop(n) {
-        const k = SKINS[skin],
-          col = n % 8,
-          row = Math.floor(n / 8),
-          h = k.h[row];
-        const box = document.createElement("div");
+        const k = SKINS[skin], col = n % 8, row = Math.floor(n / 8), h = k.h[row];
+      [12/22/26 5:13 PM] Abdulla Hussen: const box = document.createElement("div");
         box.className = skin ? "crop" : "crop classic";
         const img = new Image();
         img.src = k.src;
-        img.onerror = () =>
-          ($("info").textContent = "لم تتحمل صورة القطع، تأكد من الإنترنت");
-        img.style.cssText = `width:${(k.sheet / k.w) * 100}%;left:${(-k.x[col] / k.w) * 100}%;top:${(-k.y[row] / h) * 100}%`;
+        img.onerror = () => $("info").textContent = tr("imgFail");
+        img.style.cssText = `width:${k.sheet/k.w*100}%;left:${-k.x[col]/k.w*100}%;top:${-k.y[row]/h*100}%`;
         box.appendChild(img);
         return box;
       }
+
       let rnd = Math.random;
-      function seeded(a) {
-        // mulberry32
+      function seeded(a) {              // mulberry32
         return () => {
-          a |= 0;
-          a = (a + 0x6d2b79f5) | 0;
-          let t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          a |= 0; a = a + 0x6D2B79F5 | 0;
+          let t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
         };
       }
 
@@ -590,8 +571,7 @@
 
       // القطعة حرة: لا شيء فوقها، وأحد جانبيها (يمين أو يسار) فارغ
       function isFree(t, list) {
-        let left = false,
-          right = false;
+        let left = false, right = false;
         for (const o of list) {
           if (o === t) continue;
           const sameRow = Math.abs(o.y - t.y) < 1;
@@ -606,19 +586,18 @@
 
       // توزيع قابل للحل: نفكك اللوحة وهميا ونعطي كل زوج حر نفس الرسمة
       function deal(cells, faces) {
-        const old = cells.map((c) => c.face);
+        const old = cells.map(c => c.face);
         for (let tries = 0; tries < 500; tries++) {
-          let rest = [...cells],
-            i = 0;
+          let rest = [...cells], i = 0;
           while (rest.length) {
-            const free = shuffle(rest.filter((t) => isFree(t, rest)));
+            const free = shuffle(rest.filter(t => isFree(t, rest)));
             if (free.length < 2) break;
             free[0].face = free[1].face = faces[i++];
-            rest = rest.filter((t) => t !== free[0] && t !== free[1]);
+            rest = rest.filter(t => t !== free[0] && t !== free[1]);
           }
           if (!rest.length) return true;
         }
-        cells.forEach((c, i) => (c.face = old[i]));
+        cells.forEach((c, i) => c.face = old[i]);
         return false;
       }
 
@@ -627,49 +606,29 @@
         tiles = [];
         LEVELS[level].forEach(([z, x0, y0, cols, rows]) => {
           for (let y = 0; y < rows; y++)
-            for (let x = 0; x < cols; x++)
-              tiles.push({ x: x0 + x, y: y0 + y, z, id: tiles.length });
+            for (let x = 0; x < cols; x++) tiles.push({x: x0 + x, y: y0 + y, z, id: tiles.length});
         });
         const kinds = shuffle([...Array(40).keys()]);
-        const faces = shuffle(
-          Array.from({ length: tiles.length / 2 }, (_, i) => kinds[i % 40]),
-        );
+        const faces = shuffle(Array.from({length: tiles.length / 2}, (_, i) => kinds[i % 40]));
         deal(tiles, faces);
-        history = [];
-        selected = null;
-        done = false;
-        start = Date.now();
-        if (online) {
-          all = tiles.slice();
-          live();
-        }
-        draw();
-        status();
+        history = []; selected = null; done = false; start = Date.now();
+        if (online) { all = tiles.slice(); live(); }
+        draw(); status();
       }
 
       function draw() {
         const board = $("board");
         board.innerHTML = "";
-        const cols = LEVELS[level][0][3],
-          rows = LEVELS[level][0][4];
-        const w = Math.min(
-          (Math.min(innerWidth, 620) - 44) / cols,
-          (innerHeight - 200) / rows / ratio(),
-          64,
-        );
-        const tw = Math.max(w, 30),
-          th = tw * ratio(),
-          depth = Math.round(tw * 0.15);
+        const cols = LEVELS[level][0][3], rows = LEVELS[level][0][4];
+        const w = Math.min((Math.min(innerWidth, 620) - 44) / cols, (innerHeight - 200) / rows / ratio(), 64);
+        const tw = Math.max(w, 30), th = tw * ratio(), depth = Math.round(tw * .15);
         board.style.width = cols * tw + "px";
         board.style.height = rows * th + 24 + "px";
         board.style.marginTop = "8px";
-        tiles.forEach((t) => {
+        tiles.forEach(t => {
           const el = document.createElement("div");
-          el.className =
-            "tile" +
-            (isFree(t, tiles) ? "" : " blocked") +
-            (t === selected ? " sel" : "");
-          el.style.cssText = `--d:${depth}px;width:${tw - 2}px;height:${th - 2}px;left:${t.x * tw - t.z * depth}px;top:${t.y * th - t.z * depth + 8}px;z-index:${t.z * 1000 + t.y * 10 + t.x}`;
+          el.className = "tile" + (isFree(t, tiles) ? "" : " blocked") + (t === selected ? " sel" : "");
+          el.style.cssText = `--d:${depth}px;width:${tw - 2}px;height:${th - 2}px;left:${t.x*tw - t.z*depth}px;top:${t.y*th - t.z*depth + 8}px;z-index:${t.z*1000 + t.y*10 + t.x}`;
           el.appendChild(crop(t.face));
           el.onclick = () => pick(t);
           t.el = el;
@@ -682,20 +641,18 @@
         if (done || !isFree(t, tiles)) return;
         if (selected && selected !== t && selected.face === t.face) {
           history.push([selected, t]);
-          tiles = tiles.filter((o) => o !== t && o !== selected);
+          tiles = tiles.filter(o => o !== t && o !== selected);
           selected = null;
         } else {
           selected = selected === t ? null : t;
         }
-        draw();
-        status();
-        check();
+        draw(); status(); check();
       }
 
       function findPair() {
-        const free = tiles.filter((t) => isFree(t, tiles));
+        const free = tiles.filter(t => isFree(t, tiles));
         for (const a of free) {
-          const b = free.find((o) => o !== a && o.face === a.face);
+          const b = free.find(o => o !== a && o.face === a.face);
           if (b) return [a, b];
         }
       }
@@ -703,19 +660,14 @@
       function status() {
         if (online) return scoreboard();
         const sec = Math.floor((Date.now() - start) / 1000);
-        $("info").textContent =
-          `المتبقي: ${tiles.length} | الوقت: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+        $("info").textContent = `${tr("left")}: ${tiles.length} | ${tr("time")}: ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
       }
-
-      function check() {
+      [12/22/26 5:13 PM] Abdulla Hussen: function check() {
         if (!tiles.length) {
           done = true;
-          popup(
-            "🎉 مبروك، فزت! " + $("info").textContent.split("|")[1],
-            newGame,
-          );
+          popup(tr("won") + " " + $("info").textContent.split("|")[1], newGame);
         } else if (!findPair()) {
-          popup("لا توجد أزواج متاحة. استخدم «خلط» أو «تراجع».");
+          popup(tr("noPairs"));
         }
       }
 
@@ -724,48 +676,23 @@
         afterOk = next;
         $("modal").classList.add("show");
       }
+
       function show(id) {
-        document
-          .querySelectorAll(".screen")
-          .forEach((s) => s.classList.toggle("show", s.id === id));
+        document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id));
         document.body.classList.toggle("playing", id === "game");
       }
 
-      $("ok").onclick = () => {
-        $("modal").classList.remove("show");
-        if (afterOk) afterOk();
-      };
-      document.querySelectorAll("[data-level]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            level = +b.dataset.level;
-            document
-              .querySelectorAll("[data-level]")
-              .forEach((o) => o.classList.toggle("sel", o === b));
-          }),
-      );
-      document.querySelectorAll("[data-home]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            done = true;
-            leaveOnline();
-            window.Net?.stopRooms?.();
-            show("menu");
-          }),
-      );
-      document.querySelectorAll("[data-skin]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            skin = +b.dataset.skin;
-            document
-              .querySelectorAll("[data-skin]")
-              .forEach((o) => o.classList.toggle("sel", o === b));
-          }),
-      );
-      $("play").onclick = () => {
-        show("game");
-        newGame();
-      };
+      $("ok").onclick = () => { $("modal").classList.remove("show"); if (afterOk) afterOk(); };
+      document.querySelectorAll("[data-level]").forEach(b => b.onclick = () => {
+        level = +b.dataset.level;
+        document.querySelectorAll("[data-level]").forEach(o => o.classList.toggle("sel", o === b));
+      });
+      document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { done = true; leaveOnline(); window.Net?.stopRooms?.(); show("menu"); });
+      document.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => {
+        skin = +b.dataset.skin;
+        document.querySelectorAll("[data-skin]").forEach(o => o.classList.toggle("sel", o === b));
+      });
+      $("play").onclick = () => { show("game"); newGame(); };
       $("new").onclick = newGame;
       $("showTiles").onclick = () => {
         const g = $("gallery");
@@ -779,97 +706,64 @@
         }
         show("tiles");
       };
-      $("help").onclick = () =>
-        popup(
-          "اضغط على قطعتين متطابقتين لإزالتهما. القطعة المتاحة ليس فوقها شيء، وأحد جانبيها فارغ. أزل كل القطع لتفوز.",
-        );
+      $("help").onclick = () => popup(tr("rules"));
       $("hint").onclick = () => {
         const p = findPair();
-        if (p) p.forEach((t) => t.el.classList.add("hint"));
+        if (p) p.forEach(t => t.el.classList.add("hint"));
       };
       $("undo").onclick = () => {
         if (done || !history.length) return;
         tiles.push(...history.pop());
         selected = null;
-        draw();
-        status();
+        draw(); status();
       };
       $("mix").onclick = () => {
         if (done) return;
-        const count = {},
-          faces = [];
-        tiles.forEach((t) => {
-          count[t.face] = (count[t.face] || 0) + 1;
-          if (count[t.face] % 2 === 0) faces.push(t.face);
-        });
+        const count = {}, faces = [];
+        tiles.forEach(t => { count[t.face] = (count[t.face] || 0) + 1; if (count[t.face] % 2 === 0) faces.push(t.face); });
         selected = null;
         if (deal(tiles, shuffle(faces))) draw();
-        else popup("لا يمكن حل هذا الشكل بالخلط. اضغط «تراجع» ثم جرب.");
+        else popup(tr("noMix"));
       };
 
       // ===== اللعب الجماعي =====
-      let online = null,
-        all = [],
-        taken = new Set(),
-        pending = new Set();
+      let online = null, all = [], taken = new Set(), pending = new Set();
 
-      const live = () =>
-        (tiles = all.filter((t) => !taken.has(t.id) && !pending.has(t.id)));
-      const setOnlineUI = (on) =>
-        ["hint", "undo", "mix", "new"].forEach((id) => ($(id).disabled = on));
+      const live = () => tiles = all.filter(t => !taken.has(t.id) && !pending.has(t.id));
+      const setOnlineUI = on => ["hint", "undo", "mix", "new"].forEach(id => $(id).disabled = on);
 
       function toast(m) {
         const t = $("toast");
-        t.textContent = m;
-        t.style.display = "block";
-        clearTimeout(toast.id);
-        toast.id = setTimeout(() => (t.style.display = "none"), 1800);
+        t.textContent = m; t.style.display = "block";
+        clearTimeout(toast.id); toast.id = setTimeout(() => t.style.display = "none", 1800);
       }
 
       function leaveOnline() {
         if (!online) return;
-        Net.leave();
-        online = null;
-        all = [];
-        setOnlineUI(false);
-        $("enter").hidden = false;
-        $("room").hidden = true;
+        Net.leave(); online = null; all = []; setOnlineUI(false);
+        $("enter").hidden = false; $("room").hidden = true;
       }
 
       function scoreboard() {
-        $("info").textContent =
-          Object.entries(online.players)
-            .map(
-              ([id, p]) =>
-                `${id === online.uid ? "أنت" : p.name}: ${online.scores[id] || 0}`,
-            )
-            .join(" | ") + ` | المتبقي: ${tiles.length}`;
+        $("info").textContent = Object.entries(online.players)
+          .map(([id, p]) => `${id === online.uid ? tr("you") : p.name}: ${online.scores[id] || 0}`)
+          .join(" | ") + ` | ${tr("left")}: ${tiles.length}`;
       }
 
       // الالتقاط يظهر فورا عندك، والسيرفر يحسم النقطة
       function pickOnline(t) {
         if (done || !isFree(t, tiles)) return;
         if (selected && selected !== t && selected.face === t.face) {
-          const a = selected,
-            b = t;
-          pending.add(a.id);
-          pending.add(b.id);
-          selected = null;
-          live();
-          draw();
-          status();
-          Net.claim(online.code, a.id, b.id).then((ok) => {
-            pending.delete(a.id);
-            pending.delete(b.id);
-            if (ok) {
-              taken.add(a.id);
-              taken.add(b.id);
-            } else toast("سبقك أحد لهذه القطع");
+          const a = selected, b = t;
+          pending.add(a.id); pending.add(b.id); selected = null;
+          live(); draw(); status();
+          Net.claim(online.code, a.id, b.id).then(ok => {
+            pending.delete(a.id); pending.delete(b.id);
+            if (ok) { taken.add(a.id); taken.add(b.id); }
+            else toast(tr("taken"));
             live();
             if (selected && !tiles.includes(selected)) selected = null;
-            draw();
-            status();
-            checkOnline();
+            draw(); status(); checkOnline();
           });
         } else {
           selected = selected === t ? null : t;
@@ -879,169 +773,94 @@
 
       function onGame(g) {
         g = g || {};
-        taken = new Set(Object.keys(g.taken || {}).map((k) => +k.slice(1)));
+        taken = new Set(Object.keys(g.taken || {}).map(k => +k.slice(1)));
         online.scores = g.scores || {};
         live();
         if (selected && !tiles.includes(selected)) selected = null;
-        if (!done) {
-          draw();
-          status();
-          checkOnline();
-        }
+        if (!done) { draw(); status(); checkOnline(); }
       }
-
-      function checkOnline() {
-        if (done || pending.size || !all.length || (tiles.length && findPair()))
-          return;
+      [12/22/26 5:13 PM] Abdulla Hussen: function checkOnline() {
+        if (done || pending.size || !all.length || (tiles.length && findPair())) return;
         done = true;
         const rank = Object.entries(online.players)
-          .map(([id, p]) => [id, p.name, online.scores[id] || 0])
-          .sort((a, b) => b[2] - a[2]);
-        const win = rank
-          .filter((r) => r[2] === rank[0][2])
-          .some((r) => r[0] === online.uid);
-        popup(
-          (win ? "🏆 فزت!\n" : "انتهت اللعبة\n") +
-            rank.map((r, i) => `${i + 1}. ${r[1]}: ${r[2]}`).join("\n"),
-          () => {
-            leaveOnline();
-            show("menu");
-          },
-        );
+          .map(([id, p]) => [id, p.name, online.scores[id] || 0]).sort((a, b) => b[2] - a[2]);
+        const win = rank.filter(r => r[2] === rank[0][2]).some(r => r[0] === online.uid);
+        popup((win ? tr("youWin") : tr("over")) + "\n" + rank.map((r, i) => `${i + 1}. ${r[1]}: ${r[2]}`).join("\n"),
+              () => { leaveOnline(); show("menu"); });
       }
 
       function startOnline() {
-        online.started = true;
-        level = online.level;
-        taken = new Set();
-        pending = new Set();
-        online.scores = {};
-        setOnlineUI(true);
-        show("game");
-        newGame();
+        online.started = true; level = online.level;
+        taken = new Set(); pending = new Set(); online.scores = {};
+        setOnlineUI(true); show("game"); newGame();
         Net.listenGame(online.code, onGame);
       }
 
       function onMeta(m) {
         if (!m || !online) return;
-        online.seed = m.seed;
-        online.level = m.level;
+        online.seed = m.seed; online.level = m.level;
         const host = m.host === online.uid;
-        $("startRoom").hidden = !host;
-        $("wait").hidden = host;
+        $("startRoom").hidden = !host; $("wait").hidden = host;
         if (m.state === "play" && !online.started) startOnline();
       }
 
       function onPlayers(p) {
         online.players = p || {};
-        $("plist").textContent = Object.values(online.players)
-          .map((x) => x.name)
-          .join("، ");
+        $("plist").textContent = Object.values(online.players).map(x => x.name).join(tr("comma"));
       }
 
-      const LV = ["سهل", "متوسط", "صعب"];
+      const LV = ["easy", "medium", "hard"];
       let hostTimer;
 
       function renderRooms(obj) {
         const box = $("rooms");
         box.innerHTML = "";
-        const list = Object.entries(obj).filter(
-          ([, r]) =>
-            r &&
-            r.p &&
-            r.name &&
-            Date.now() - r.ts < 7200000 &&
-            Object.keys(r.p).length < 4,
-        );
-        if (!list.length) {
-          box.textContent = "لا توجد غرف الآن، أنشئ غرفتك";
-          return;
-        }
+        const list = Object.entries(obj).filter(([, r]) =>
+          r && r.p && r.name && Date.now() - r.ts < 7200000 && Object.keys(r.p).length < 4);
+        if (!list.length) { box.textContent = tr("noRooms"); return; }
         list.forEach(([code, r]) => {
           const b = document.createElement("button");
-          b.textContent = `${r.name} · ${LV[r.level]} · ${Object.keys(r.p).length}/4`;
-          b.onclick = () => {
-            $("code").value = code;
-            enterRoom(false);
-          };
+          b.textContent = `${r.name} · ${tr(LV[r.level])} · ${Object.keys(r.p).length}/4`;
+          b.onclick = () => { $("code").value = code; enterRoom(false); };
           box.appendChild(b);
         });
       }
 
       async function watchRooms() {
         const box = $("rooms");
-        box.textContent = "جاري التحميل…";
+        box.textContent = tr("loading");
         try {
-          if (!(await Net.init())) {
-            box.textContent = "ضع إعدادات Firebase أولا";
-            return;
-          }
-          Net.watchRooms(
-            renderRooms,
-            () => (box.textContent = "تعذر تحميل الغرف (تأكد من القواعد)"),
-          );
-        } catch (e) {
-          box.textContent = "تعذر الاتصال بالسيرفر";
-        }
+          if (!(await Net.init())) { box.textContent = tr("setFirebase"); return; }
+          Net.watchRooms(renderRooms, () => box.textContent = tr("roomsFail"));
+        } catch (e) { box.textContent = tr("noServer"); }
       }
 
       // إذا اختفت الغرفة قبل البدء فمعناه أن صاحبها خرج
       function onLobby(exists) {
         clearTimeout(hostTimer);
-        if (!exists && online && !online.started)
-          hostTimer = setTimeout(() => {
-            if (online && !online.started) {
-              leaveOnline();
-              popup("خرج صاحب الغرفة فأُغلقت.");
-              watchRooms();
-            }
-          }, 1500);
+        if (!exists && online && !online.started) hostTimer = setTimeout(() => {
+          if (online && !online.started) { leaveOnline(); popup(tr("hostLeft")); watchRooms(); }
+        }, 1500);
       }
 
       async function enterRoom(isNew) {
-        const name = ($("name").value.trim() || "لاعب").slice(0, 12);
+        const name = ($("name").value.trim() || tr("player")).slice(0, 12);
         try {
-          if (!(await Net.init()))
-            return popup(
-              "ضع إعدادات Firebase داخل الملف أولا (window.FIREBASE_CONFIG).",
-            );
-          const code = isNew
-            ? await Net.create(level, name)
-            : await Net.join($("code").value.trim().toUpperCase(), name);
-          online = {
-            code,
-            uid: Net.uid,
-            players: {},
-            scores: {},
-            seed: 0,
-            level,
-            started: false,
-          };
-          Net.stopRooms();
-          Net.listen(code, onMeta, onPlayers);
-          Net.watchLobby(code, onLobby);
-          $("enter").hidden = true;
-          $("room").hidden = false;
-          $("roomCode").textContent = code;
-        } catch (e) {
-          popup(e.message || "تعذر الاتصال بالسيرفر");
-        }
+          if (!(await Net.init())) return popup(tr("setFirebase") + " (window.FIREBASE_CONFIG)");
+          const code = isNew ? await Net.create(level, name) : await Net.join($("code").value.trim().toUpperCase(), name);
+          online = {code, uid: Net.uid, players: {}, scores: {}, seed: 0, level, started: false};
+          Net.stopRooms(); Net.listen(code, onMeta, onPlayers); Net.watchLobby(code, onLobby);
+          $("enter").hidden = true; $("room").hidden = false; $("roomCode").textContent = code;
+        } catch (e) { popup(tr(e.message || "noServer")); }
       }
 
-      $("online").onclick = () => {
-        show("lobby");
-        watchRooms();
-      };
+      $("online").onclick = () => { show("lobby"); watchRooms(); };
       $("createRoom").onclick = () => enterRoom(true);
       $("joinRoom").onclick = () => enterRoom(false);
       $("startRoom").onclick = () => Net.start(online.code);
 
-      setInterval(() => {
-        if (!done && !online) status();
-      }, 1000);
-      addEventListener("resize", () => {
-        if (!done) draw();
-      });
+      setInterval(() => { if (!done && !online) status(); }, 1000);
+      addEventListener("resize", () => { if (!done) draw(); });
     </script>
   </body>
 </html>
