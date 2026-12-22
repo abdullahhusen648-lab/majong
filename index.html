@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ماجونغ</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at 50% 35%, #2b8a60, #0d3b29 75%)
+          fixed;
+        color: #fff;
+        font-family: system-ui, Tahoma, sans-serif;
+        text-align: center;
+        overflow-x: hidden;
+      }
+      .screen {
+        display: none;
+        min-height: 100vh;
+        padding: 16px;
+        position: relative;
+        z-index: 1;
+      }
+      .screen.show {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      #menu {
+        justify-content: center;
+      }
+      h1 {
+        font-size: 2.6rem;
+        color: #ffe3a1;
+        text-shadow: 0 3px 0 #7a1f1f;
+      }
+
+      /* الصورة العائمة */
+      .float {
+        width: min(70vw, 260px);
+        max-height: 36vh;
+        object-fit: contain;
+        filter: drop-shadow(0 18px 14px #0008);
+        animation: float 4s ease-in-out infinite;
+      }
+      @keyframes float {
+        50% {
+          transform: translateY(-14px);
+        }
+      }
+      .ghost {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        opacity: 0.13;
+        pointer-events: none;
+        display: none;
+      }
+      body.playing .ghost {
+        display: block;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .float {
+          animation: none;
+        }
+      }
+
+      /* أزرار على شكل قطع ماجونغ */
+      button {
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+        border: 0;
+        border-radius: 10px;
+        background: #fffaf0;
+        color: #14452f;
+        padding: 10px 14px;
+        box-shadow:
+          0 5px 0 #c9a45c,
+          0 8px 12px #0005;
+      }
+      button:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #c9a45c;
+      }
+      .menu-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: min(100%, 300px);
+      }
+      .menu-list button {
+        font-size: 1.15rem;
+        padding: 13px;
+      }
+      .main {
+        background: #a82b2b;
+        color: #fff;
+      }
+      .levels {
+        display: flex;
+        gap: 8px;
+      }
+      .levels button {
+        flex: 1;
+        font-size: 1rem;
+      }
+      .levels .sel {
+        background: #ffd54a;
+      }
+
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      #info {
+        font-size: 1rem;
+        min-height: 1.5em;
+      }
+      #board {
+        position: relative;
+        direction: ltr;
+      }
+      .tile {
+        --d: 6px;
+        position: absolute;
+        border-radius: 7px;
+        background: #fff;
+        cursor: pointer;
+        transition: transform 0.12s;
+        /* السمك: طبقات عاجية ثم قاعدة خضراء ثم ظل */
+        box-shadow:
+          calc(var(--d) * 0.17) calc(var(--d) * 0.17) 0 #efe6cf,
+          calc(var(--d) * 0.33) calc(var(--d) * 0.33) 0 #e0d3b2,
+          calc(var(--d) * 0.5) calc(var(--d) * 0.5) 0 #cbbb93,
+          calc(var(--d) * 0.67) calc(var(--d) * 0.67) 0 #239165,
+          calc(var(--d) * 0.83) calc(var(--d) * 0.83) 0 #18704c,
+          var(--d) var(--d) 0 #0f5036,
+          calc(var(--d) * 1.5) calc(var(--d) * 1.8) var(--d) #0008;
+      }
+      .crop {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        border-radius: 7px;
+      }
+      .crop img {
+        position: absolute;
+        max-width: none;
+        pointer-events: none;
+      }
+      /* لمعة وحواف مستديرة على وجه القطعة */
+      .crop::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(
+          135deg,
+          #fff7 0,
+          #fff0 35%,
+          #0000 70%,
+          #0002
+        );
+        box-shadow:
+          inset 2px 2px 2px #fff,
+          inset -2px -3px 4px #8a764866;
+      }
+      .classic img {
+        filter: contrast(1.15) saturate(1.35);
+      }
+      .tile.blocked .crop {
+        filter: brightness(0.68);
+      }
+      .tile.sel {
+        outline: 3px solid #ffd54a;
+        transform: translate(-3px, -5px);
+      }
+      .tile.hint {
+        outline: 3px solid #39d5ff;
+      }
+      #gallery {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+        padding: 4px 8px 16px 0;
+        width: min(100%, 460px);
+        direction: ltr;
+      }
+      #gallery .tile {
+        position: relative;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+      #rooms {
+        font-size: 0.95rem;
+        gap: 10px;
+      }
+      button:disabled {
+        background: #9b9b9b;
+        color: #666;
+        box-shadow: 0 5px 0 #6c6c6c;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .field {
+        width: 100%;
+        padding: 12px;
+        border: 0;
+        border-radius: 10px;
+        font: inherit;
+        text-align: center;
+      }
+      #roomCode {
+        font-size: 2rem;
+        letter-spacing: 6px;
+        color: #ffe3a1;
+      }
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #000b;
+        padding: 10px 18px;
+        border-radius: 20px;
+        z-index: 10000;
+        display: none;
+      }
+      .box p {
+        white-space: pre-line;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: #000a;
+        display: none;
+        place-items: center;
+        z-index: 9999;
+        padding: 20px;
+      }
+      .modal.show {
+        display: grid;
+      }
+      .box {
+        background: #fffaf0;
+        color: #14452f;
+        border-radius: 16px;
+        padding: 22px;
+        max-width: 320px;
+        line-height: 1.9;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="float ghost" data-hero alt="" />
+
+    <section id="menu" class="screen show">
+      <h1>ماجونغ</h1>
+      <img class="float" data-hero alt="صورة اللعبة" />
+      <div class="menu-list">
+        <div class="levels">
+          <button data-level="0" class="sel">سهل</button>
+          <button data-level="1">متوسط</button>
+          <button data-level="2">صعب</button>
+        </div>
+        <div class="levels">
+          <button data-skin="0" class="sel">قطع كلاسيكية</button>
+          <button data-skin="1">قطع جديدة</button>
+        </div>
+        <button class="main" id="play">ابدأ اللعب</button>
+        <button id="online">لعب جماعي</button>
+        <button id="showTiles">القطع</button>
+        <button id="help">طريقة اللعب</button>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="bar">
+        <button data-home>القائمة</button>
+        <button id="new">جديدة</button>
+        <button id="hint">تلميح</button>
+        <button id="undo">تراجع</button>
+        <button id="mix">خلط</button>
+      </div>
+      <p id="info"></p>
+      <div id="board"></div>
+    </section>
+
+    <section id="lobby" class="screen">
+      <h1>لعب جماعي</h1>
+      <div id="enter" class="menu-list">
+        <input class="field" id="name" maxlength="12" placeholder="اسمك" />
+        <button class="main" id="createRoom">إنشاء غرفة</button>
+        <p>الغرف المتاحة الآن</p>
+        <div id="rooms" class="menu-list"></div>
+        <input
+          class="field"
+          id="code"
+          maxlength="4"
+          placeholder="رمز الغرفة"
+          dir="ltr"
+        />
+        <button id="joinRoom">دخول</button>
+      </div>
+      <div id="room" class="menu-list" hidden>
+        <p>رمز الغرفة</p>
+        <b id="roomCode"></b>
+        <p id="plist"></p>
+        <button class="main" id="startRoom">ابدأ للجميع</button>
+        <p id="wait">بانتظار صاحب الغرفة…</p>
+      </div>
+      <button data-home>القائمة</button>
+    </section>
+
+    <section id="tiles" class="screen">
+      <button data-home>القائمة</button>
+      <div id="gallery"></div>
+    </section>
+
+    <div id="toast"></div>
+    <div class="modal" id="modal">
+      <div class="box">
+        <p id="text"></p>
+        <button class="main" id="ok">حسنا</button>
+      </div>
+    </div>
+
+    <script>
+      // إعدادات مشروع Firebase
+      window.FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAAMORTS07b8xaVz69FJvBPiBdsxNrado8",
+        authDomain: "majong-3f454.firebaseapp.com",
+        projectId: "majong-3f454",
+        storageBucket: "majong-3f454.firebasestorage.app",
+        messagingSenderId: "170636345999",
+        appId: "1:170636345999:web:f6f92d421d0d5d809ae6fa",
+        // إذا أنشأت قاعدة البيانات في أوروبا أو آسيا، أضف هنا السطر التالي برابطك من صفحة Realtime Database:
+        // , databaseURL: "https://majong-3f454-default-rtdb.europe-west1.firebasedatabase.app"
+      };
+    </script>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+      import {
+        getDatabase,
+        ref,
+        set,
+        get,
+        update,
+        onValue,
+        runTransaction,
+        onDisconnect,
+        remove,
+      } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+      let db,
+        uid,
+        offs = [],
+        cur = null,
+        roomsOff = null;
+      const R = (code, path) => ref(db, `rooms/${code}/${path}`);
+
+      window.Net = {
+        async init() {
+          if (db) return true;
+          if (!window.FIREBASE_CONFIG) return false;
+          db = getDatabase(initializeApp(window.FIREBASE_CONFIG));
+          uid = "p" + Math.random().toString(36).slice(2, 10); // معرّف عشوائي بدون مصادقة
+          return true;
+        },
+        get uid() {
+          return uid;
+        },
+
+        async create(level, name) {
+          const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+          for (let i = 0; i < 8; i++) {
+            const code = Array.from(
+              { length: 4 },
+              () => chars[Math.floor(Math.random() * chars.length)],
+            ).join("");
+            if ((await get(R(code, "meta"))).exists()) continue;
+            const seed = 1 + Math.floor(Math.random() * 2e9);
+            await set(ref(db, "rooms/" + code), {
+              meta: { seed, level, state: "lobby", host: uid },
+              players: { [uid]: { name } },
+            });
+            // سجل الغرف المتاحة: يختفي تلقائيا إذا أغلق صاحب الغرفة الصفحة
+            const lr = ref(db, "lobby/" + code);
+            await set(lr, {
+              host: uid,
+              name,
+              level,
+              ts: Date.now(),
+              p: { [uid]: true },
+            });
+            onDisconnect(lr).remove();
+            cur = { code, host: true };
+            return code;
+          }
+          throw new Error("تعذر إنشاء الغرفة، حاول مرة أخرى");
+        },
+        async join(code, name) {
+          const m = (await get(R(code, "meta"))).val();
+          if (!m) throw new Error("الغرفة غير موجودة");
+          if (m.state !== "lobby") throw new Error("اللعبة في هذه الغرفة بدأت");
+          const players = (await get(R(code, "players"))).val() || {};
+          if (!players[uid] && Object.keys(players).length >= 4)
+            throw new Error("الغرفة ممتلئة (4 لاعبين)");
+          if (!(await get(ref(db, "lobby/" + code))).exists())
+            throw new Error("هذه الغرفة مغلقة");
+          await set(R(code, "players/" + uid), { name });
+          const pr = ref(db, `lobby/${code}/p/${uid}`);
+          await set(pr, true);
+          onDisconnect(pr).remove();
+          cur = { code, host: false };
+          return code;
+        },
+
+        listen(code, onMeta, onPlayers) {
+          offs.push(onValue(R(code, "meta"), (s) => onMeta(s.val())));
+          offs.push(onValue(R(code, "players"), (s) => onPlayers(s.val())));
+        },
+        listenGame(code, cb) {
+          offs.push(onValue(R(code, "game"), (s) => cb(s.val())));
+        },
+        async start(code) {
+          await update(R(code, "meta"), { state: "play" });
+          await remove(ref(db, "lobby/" + code)); // تختفي من القائمة بعد البدء
+        },
+        watchRooms(cb, err) {
+          this.stopRooms();
+          roomsOff = onValue(ref(db, "lobby"), (s) => cb(s.val() || {}), err);
+        },
+        stopRooms() {
+          if (roomsOff) {
+            roomsOff();
+            roomsOff = null;
+          }
+        },
+        watchLobby(code, cb) {
+          offs.push(onValue(ref(db, "lobby/" + code), (s) => cb(s.exists())));
+        },
+
+        // السيرفر يقرر: أول من يسجل القطعتين يأخذ النقطة، والتالي يفشل
+        async claim(code, a, b) {
+          try {
+            const r = await runTransaction(R(code, "game"), (g) => {
+              g = g || {};
+              const taken = g.taken || {},
+                scores = g.scores || {};
+              if (taken["t" + a] !== undefined || taken["t" + b] !== undefined)
+                return; // إلغاء: سبقك أحد
+              taken["t" + a] = uid;
+              taken["t" + b] = uid;
+              scores[uid] = (scores[uid] || 0) + 1;
+              return { taken, scores };
+            });
+            return r.committed;
+          } catch (e) {
+            return false;
+          }
+        },
+        leave() {
+          offs.forEach((f) => f());
+          offs = [];
+          if (cur && db) {
+            const c = cur;
+            cur = null;
+            remove(
+              ref(db, c.host ? "lobby/" + c.code : `lobby/${c.code}/p/${uid}`),
+            ).catch(() => {});
+          }
+        },
+      };
+    </script>
+
+    <script>
+      const SHEET =
+        "https://i.etsystatic.com/57387820/r/il/662d82/7293488875/il_570xN.7293488875_meqb.jpg";
+      // صورة القطع الجديدة (رابط مباشر)
+      const NEW_SHEET =
+        "https://i.ibb.co/bg3p7JXD/file-00000000a0dc821080a948bd57044ab8.png";
+      const HERO =
+        "https://i.ibb.co/GfGcQRdx/file-00000000b8fc8210985ca4dcbec70392.png";
+
+      // الطبقات: [الطبقة, بداية x, بداية y, أعمدة, صفوف]
+      const LEVELS = [
+        [
+          [0, 0, 0, 6, 5],
+          [1, 1, 1, 4, 3],
+        ],
+        [
+          [0, 0, 0, 7, 7],
+          [1, 1, 1, 5, 5],
+          [2, 2, 2, 3, 2],
+        ],
+        [
+          [0, 0, 0, 8, 8],
+          [1, 1, 1, 6, 6],
+          [2, 2, 2, 4, 4],
+          [3, 3, 3, 2, 2],
+        ],
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      document.querySelectorAll("[data-hero]").forEach((i) => (i.src = HERO));
+
+      let level = 0,
+        tiles = [],
+        history = [],
+        selected = null,
+        start = 0,
+        done = true,
+        afterOk = null;
+
+      // شكلين للقطع: كل واحد له صورته وإحداثياته [العرض, بدايات x, بدايات y, الارتفاعات]
+      const SKINS = [
+        {
+          src: SHEET,
+          sheet: 570,
+          w: 66,
+          x: [3, 74, 145, 216, 287, 359, 430, 501],
+          y: [9, 109, 209, 309, 406],
+          h: [92, 92, 92, 92, 91],
+        },
+        {
+          src: NEW_SHEET,
+          sheet: 1536,
+          w: 155,
+          x: [71, 254, 436, 618, 794, 972, 1155, 1334],
+          y: [17, 222, 421, 621, 815],
+          h: [175, 175, 175, 171, 172],
+        },
+      ];
+      let skin = 0;
+      const ratio = () => (skin ? 175 / 155 : 92 / 66); // الارتفاع ÷ العرض
+
+      // قص قطعة رقم n من الصورة الكبيرة (overflow hidden)
+      function crop(n) {
+        const k = SKINS[skin],
+          col = n % 8,
+          row = Math.floor(n / 8),
+          h = k.h[row];
+        const box = document.createElement("div");
+        box.className = skin ? "crop" : "crop classic";
+        const img = new Image();
+        img.src = k.src;
+        img.onerror = () =>
+          ($("info").textContent = "لم تتحمل صورة القطع، تأكد من الإنترنت");
+        img.style.cssText = `width:${(k.sheet / k.w) * 100}%;left:${(-k.x[col] / k.w) * 100}%;top:${(-k.y[row] / h) * 100}%`;
+        box.appendChild(img);
+        return box;
+      }
+      let rnd = Math.random;
+      function seeded(a) {
+        // mulberry32
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffle(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // القطعة حرة: لا شيء فوقها، وأحد جانبيها (يمين أو يسار) فارغ
+      function isFree(t, list) {
+        let left = false,
+          right = false;
+        for (const o of list) {
+          if (o === t) continue;
+          const sameRow = Math.abs(o.y - t.y) < 1;
+          if (o.z > t.z && sameRow && Math.abs(o.x - t.x) < 1) return false;
+          if (o.z === t.z && sameRow) {
+            if (o.x === t.x - 1) left = true;
+            if (o.x === t.x + 1) right = true;
+          }
+        }
+        return !(left && right);
+      }
+
+      // توزيع قابل للحل: نفكك اللوحة وهميا ونعطي كل زوج حر نفس الرسمة
+      function deal(cells, faces) {
+        const old = cells.map((c) => c.face);
+        for (let tries = 0; tries < 500; tries++) {
+          let rest = [...cells],
+            i = 0;
+          while (rest.length) {
+            const free = shuffle(rest.filter((t) => isFree(t, rest)));
+            if (free.length < 2) break;
+            free[0].face = free[1].face = faces[i++];
+            rest = rest.filter((t) => t !== free[0] && t !== free[1]);
+          }
+          if (!rest.length) return true;
+        }
+        cells.forEach((c, i) => (c.face = old[i]));
+        return false;
+      }
+
+      function newGame() {
+        rnd = online ? seeded(online.seed) : Math.random;
+        tiles = [];
+        LEVELS[level].forEach(([z, x0, y0, cols, rows]) => {
+          for (let y = 0; y < rows; y++)
+            for (let x = 0; x < cols; x++)
+              tiles.push({ x: x0 + x, y: y0 + y, z, id: tiles.length });
+        });
+        const kinds = shuffle([...Array(40).keys()]);
+        const faces = shuffle(
+          Array.from({ length: tiles.length / 2 }, (_, i) => kinds[i % 40]),
+        );
+        deal(tiles, faces);
+        history = [];
+        selected = null;
+        done = false;
+        start = Date.now();
+        if (online) {
+          all = tiles.slice();
+          live();
+        }
+        draw();
+        status();
+      }
+
+      function draw() {
+        const board = $("board");
+        board.innerHTML = "";
+        const cols = LEVELS[level][0][3],
+          rows = LEVELS[level][0][4];
+        const w = Math.min(
+          (Math.min(innerWidth, 620) - 44) / cols,
+          (innerHeight - 200) / rows / ratio(),
+          64,
+        );
+        const tw = Math.max(w, 30),
+          th = tw * ratio(),
+          depth = Math.round(tw * 0.15);
+        board.style.width = cols * tw + "px";
+        board.style.height = rows * th + 24 + "px";
+        board.style.marginTop = "8px";
+        tiles.forEach((t) => {
+          const el = document.createElement("div");
+          el.className =
+            "tile" +
+            (isFree(t, tiles) ? "" : " blocked") +
+            (t === selected ? " sel" : "");
+          el.style.cssText = `--d:${depth}px;width:${tw - 2}px;height:${th - 2}px;left:${t.x * tw - t.z * depth}px;top:${t.y * th - t.z * depth + 8}px;z-index:${t.z * 1000 + t.y * 10 + t.x}`;
+          el.appendChild(crop(t.face));
+          el.onclick = () => pick(t);
+          t.el = el;
+          board.appendChild(el);
+        });
+      }
+
+      function pick(t) {
+        if (online) return pickOnline(t);
+        if (done || !isFree(t, tiles)) return;
+        if (selected && selected !== t && selected.face === t.face) {
+          history.push([selected, t]);
+          tiles = tiles.filter((o) => o !== t && o !== selected);
+          selected = null;
+        } else {
+          selected = selected === t ? null : t;
+        }
+        draw();
+        status();
+        check();
+      }
+
+      function findPair() {
+        const free = tiles.filter((t) => isFree(t, tiles));
+        for (const a of free) {
+          const b = free.find((o) => o !== a && o.face === a.face);
+          if (b) return [a, b];
+        }
+      }
+
+      function status() {
+        if (online) return scoreboard();
+        const sec = Math.floor((Date.now() - start) / 1000);
+        $("info").textContent =
+          `المتبقي: ${tiles.length} | الوقت: ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+      }
+
+      function check() {
+        if (!tiles.length) {
+          done = true;
+          popup(
+            "🎉 مبروك، فزت! " + $("info").textContent.split("|")[1],
+            newGame,
+          );
+        } else if (!findPair()) {
+          popup("لا توجد أزواج متاحة. استخدم «خلط» أو «تراجع».");
+        }
+      }
+
+      function popup(text, next) {
+        $("text").textContent = text;
+        afterOk = next;
+        $("modal").classList.add("show");
+      }
+      function show(id) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.toggle("show", s.id === id));
+        document.body.classList.toggle("playing", id === "game");
+      }
+
+      $("ok").onclick = () => {
+        $("modal").classList.remove("show");
+        if (afterOk) afterOk();
+      };
+      document.querySelectorAll("[data-level]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            level = +b.dataset.level;
+            document
+              .querySelectorAll("[data-level]")
+              .forEach((o) => o.classList.toggle("sel", o === b));
+          }),
+      );
+      document.querySelectorAll("[data-home]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            done = true;
+            leaveOnline();
+            window.Net?.stopRooms?.();
+            show("menu");
+          }),
+      );
+      document.querySelectorAll("[data-skin]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            skin = +b.dataset.skin;
+            document
+              .querySelectorAll("[data-skin]")
+              .forEach((o) => o.classList.toggle("sel", o === b));
+          }),
+      );
+      $("play").onclick = () => {
+        show("game");
+        newGame();
+      };
+      $("new").onclick = newGame;
+      $("showTiles").onclick = () => {
+        const g = $("gallery");
+        g.innerHTML = "";
+        for (let i = 0; i < 40; i++) {
+          const d = document.createElement("div");
+          d.className = "tile";
+          d.style.aspectRatio = 1 / ratio();
+          d.appendChild(crop(i));
+          g.appendChild(d);
+        }
+        show("tiles");
+      };
+      $("help").onclick = () =>
+        popup(
+          "اضغط على قطعتين متطابقتين لإزالتهما. القطعة المتاحة ليس فوقها شيء، وأحد جانبيها فارغ. أزل كل القطع لتفوز.",
+        );
+      $("hint").onclick = () => {
+        const p = findPair();
+        if (p) p.forEach((t) => t.el.classList.add("hint"));
+      };
+      $("undo").onclick = () => {
+        if (done || !history.length) return;
+        tiles.push(...history.pop());
+        selected = null;
+        draw();
+        status();
+      };
+      $("mix").onclick = () => {
+        if (done) return;
+        const count = {},
+          faces = [];
+        tiles.forEach((t) => {
+          count[t.face] = (count[t.face] || 0) + 1;
+          if (count[t.face] % 2 === 0) faces.push(t.face);
+        });
+        selected = null;
+        if (deal(tiles, shuffle(faces))) draw();
+        else popup("لا يمكن حل هذا الشكل بالخلط. اضغط «تراجع» ثم جرب.");
+      };
+
+      // ===== اللعب الجماعي =====
+      let online = null,
+        all = [],
+        taken = new Set(),
+        pending = new Set();
+
+      const live = () =>
+        (tiles = all.filter((t) => !taken.has(t.id) && !pending.has(t.id)));
+      const setOnlineUI = (on) =>
+        ["hint", "undo", "mix", "new"].forEach((id) => ($(id).disabled = on));
+
+      function toast(m) {
+        const t = $("toast");
+        t.textContent = m;
+        t.style.display = "block";
+        clearTimeout(toast.id);
+        toast.id = setTimeout(() => (t.style.display = "none"), 1800);
+      }
+
+      function leaveOnline() {
+        if (!online) return;
+        Net.leave();
+        online = null;
+        all = [];
+        setOnlineUI(false);
+        $("enter").hidden = false;
+        $("room").hidden = true;
+      }
+
+      function scoreboard() {
+        $("info").textContent =
+          Object.entries(online.players)
+            .map(
+              ([id, p]) =>
+                `${id === online.uid ? "أنت" : p.name}: ${online.scores[id] || 0}`,
+            )
+            .join(" | ") + ` | المتبقي: ${tiles.length}`;
+      }
+
+      // الالتقاط يظهر فورا عندك، والسيرفر يحسم النقطة
+      function pickOnline(t) {
+        if (done || !isFree(t, tiles)) return;
+        if (selected && selected !== t && selected.face === t.face) {
+          const a = selected,
+            b = t;
+          pending.add(a.id);
+          pending.add(b.id);
+          selected = null;
+          live();
+          draw();
+          status();
+          Net.claim(online.code, a.id, b.id).then((ok) => {
+            pending.delete(a.id);
+            pending.delete(b.id);
+            if (ok) {
+              taken.add(a.id);
+              taken.add(b.id);
+            } else toast("سبقك أحد لهذه القطع");
+            live();
+            if (selected && !tiles.includes(selected)) selected = null;
+            draw();
+            status();
+            checkOnline();
+          });
+        } else {
+          selected = selected === t ? null : t;
+          draw();
+        }
+      }
+
+      function onGame(g) {
+        g = g || {};
+        taken = new Set(Object.keys(g.taken || {}).map((k) => +k.slice(1)));
+        online.scores = g.scores || {};
+        live();
+        if (selected && !tiles.includes(selected)) selected = null;
+        if (!done) {
+          draw();
+          status();
+          checkOnline();
+        }
+      }
+
+      function checkOnline() {
+        if (done || pending.size || !all.length || (tiles.length && findPair()))
+          return;
+        done = true;
+        const rank = Object.entries(online.players)
+          .map(([id, p]) => [id, p.name, online.scores[id] || 0])
+          .sort((a, b) => b[2] - a[2]);
+        const win = rank
+          .filter((r) => r[2] === rank[0][2])
+          .some((r) => r[0] === online.uid);
+        popup(
+          (win ? "🏆 فزت!\n" : "انتهت اللعبة\n") +
+            rank.map((r, i) => `${i + 1}. ${r[1]}: ${r[2]}`).join("\n"),
+          () => {
+            leaveOnline();
+            show("menu");
+          },
+        );
+      }
+
+      function startOnline() {
+        online.started = true;
+        level = online.level;
+        taken = new Set();
+        pending = new Set();
+        online.scores = {};
+        setOnlineUI(true);
+        show("game");
+        newGame();
+        Net.listenGame(online.code, onGame);
+      }
+
+      function onMeta(m) {
+        if (!m || !online) return;
+        online.seed = m.seed;
+        online.level = m.level;
+        const host = m.host === online.uid;
+        $("startRoom").hidden = !host;
+        $("wait").hidden = host;
+        if (m.state === "play" && !online.started) startOnline();
+      }
+
+      function onPlayers(p) {
+        online.players = p || {};
+        $("plist").textContent = Object.values(online.players)
+          .map((x) => x.name)
+          .join("، ");
+      }
+
+      const LV = ["سهل", "متوسط", "صعب"];
+      let hostTimer;
+
+      function renderRooms(obj) {
+        const box = $("rooms");
+        box.innerHTML = "";
+        const list = Object.entries(obj).filter(
+          ([, r]) =>
+            r &&
+            r.p &&
+            r.name &&
+            Date.now() - r.ts < 7200000 &&
+            Object.keys(r.p).length < 4,
+        );
+        if (!list.length) {
+          box.textContent = "لا توجد غرف الآن، أنشئ غرفتك";
+          return;
+        }
+        list.forEach(([code, r]) => {
+          const b = document.createElement("button");
+          b.textContent = `${r.name} · ${LV[r.level]} · ${Object.keys(r.p).length}/4`;
+          b.onclick = () => {
+            $("code").value = code;
+            enterRoom(false);
+          };
+          box.appendChild(b);
+        });
+      }
+
+      async function watchRooms() {
+        const box = $("rooms");
+        box.textContent = "جاري التحميل…";
+        try {
+          if (!(await Net.init())) {
+            box.textContent = "ضع إعدادات Firebase أولا";
+            return;
+          }
+          Net.watchRooms(
+            renderRooms,
+            () => (box.textContent = "تعذر تحميل الغرف (تأكد من القواعد)"),
+          );
+        } catch (e) {
+          box.textContent = "تعذر الاتصال بالسيرفر";
+        }
+      }
+
+      // إذا اختفت الغرفة قبل البدء فمعناه أن صاحبها خرج
+      function onLobby(exists) {
+        clearTimeout(hostTimer);
+        if (!exists && online && !online.started)
+          hostTimer = setTimeout(() => {
+            if (online && !online.started) {
+              leaveOnline();
+              popup("خرج صاحب الغرفة فأُغلقت.");
+              watchRooms();
+            }
+          }, 1500);
+      }
+
+      async function enterRoom(isNew) {
+        const name = ($("name").value.trim() || "لاعب").slice(0, 12);
+        try {
+          if (!(await Net.init()))
+            return popup(
+              "ضع إعدادات Firebase داخل الملف أولا (window.FIREBASE_CONFIG).",
+            );
+          const code = isNew
+            ? await Net.create(level, name)
+            : await Net.join($("code").value.trim().toUpperCase(), name);
+          online = {
+            code,
+            uid: Net.uid,
+            players: {},
+            scores: {},
+            seed: 0,
+            level,
+            started: false,
+          };
+          Net.stopRooms();
+          Net.listen(code, onMeta, onPlayers);
+          Net.watchLobby(code, onLobby);
+          $("enter").hidden = true;
+          $("room").hidden = false;
+          $("roomCode").textContent = code;
+        } catch (e) {
+          popup(e.message || "تعذر الاتصال بالسيرفر");
+        }
+      }
+
+      $("online").onclick = () => {
+        show("lobby");
+        watchRooms();
+      };
+      $("createRoom").onclick = () => enterRoom(true);
+      $("joinRoom").onclick = () => enterRoom(false);
+      $("startRoom").onclick = () => Net.start(online.code);
+
+      setInterval(() => {
+        if (!done && !online) status();
+      }, 1000);
+      addEventListener("resize", () => {
+        if (!done) draw();
+      });
+    </script>
+  </body>
+</html>
